@@ -15,7 +15,7 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 - `for-stratta/`: files in the paths they would have in Stratta, the patch, and `check.sh`. Code here is formatted and checked by Stratta's gate, not this repo's.
 - `test/`: `test/support/stratta_timeline.ex` is a byte-for-byte copy of Stratta's `core/lib/stratta/timeline.ex`. Do not edit or format it; `test/timeline_test.exs` checks its checksum.
 - `md/`: every document about the repo. `md/README.md` lists the folders; each folder's README says what is in it here and links to repo-template's rules for it.
-- `LOCAL.md` (git-ignored): names of private projects, local paths, and anything else that stays on one machine. Name no private project in any tracked file.
+- `LOCAL.md` (git-ignored): names of private projects, local paths, and anything else that stays on one machine. This repo is public; name no private project in any tracked file.
 
 ## Working
 

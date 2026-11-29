@@ -31,4 +31,8 @@ Start with [the tutorial](md/docs/tutorial.md). If Hex is unreachable, see [buil
 | [`state.md`](state.md) | what is true now |
 | [`next.md`](next.md) | what to do next, in order |
 
+## Licence
+
+[Apache License 2.0](LICENSE), the same as Stratta.
+
 Laid out from [repo-template](https://github.com/markreveley/repo-template); last synced in [`md/docs/repo-template-sync.md`](md/docs/repo-template-sync.md).
