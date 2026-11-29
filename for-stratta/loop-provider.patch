@@ -1,0 +1,251 @@
+diff --git a/core/lib/stratta/application.ex b/core/lib/stratta/application.ex
+index 45865c1..cb97498 100644
+--- a/core/lib/stratta/application.ex
++++ b/core/lib/stratta/application.ex
+@@ -10,7 +10,7 @@ defmodule Stratta.Application do
+ 
+   @impl true
+   def start(_type, _args) do
+-    register_demo_provider()
++    register_providers()
+ 
+     children =
+       [
+@@ -27,8 +27,13 @@ defmodule Stratta.Application do
+     end
+   end
+ 
+-  defp register_demo_provider do
+-    providers = :jido_harness |> Application.get_env(:providers, %{}) |> Map.new()
+-    Application.put_env(:jido_harness, :providers, Map.put_new(providers, :demo, Stratta.DemoAdapter))
++  defp register_providers do
++    providers =
++      :jido_harness |> Application.get_env(:providers, %{}) |> Map.new() |> Map.put_new(:demo, Stratta.DemoAdapter)
++
++    providers =
++      if Stratta.LoopAdapter.executable(), do: Map.put_new(providers, :loop, Stratta.LoopAdapter), else: providers
++
++    Application.put_env(:jido_harness, :providers, providers)
+   end
+ end
+diff --git a/core/lib/stratta/loop_adapter.ex b/core/lib/stratta/loop_adapter.ex
+new file mode 100644
+index 0000000..130bb62
+--- /dev/null
++++ b/core/lib/stratta/loop_adapter.ex
+@@ -0,0 +1,89 @@
++defmodule Stratta.LoopAdapter do
++  @moduledoc """
++  A Jido.Harness provider profile for the loop: the agent whose turns Stratta's
++  own code runs, in the stratta-loop repository.
++
++  The loop is started the way every other agent is, as a child process that
++  speaks the Agent Client Protocol on its standard input and output. Nothing
++  else in Stratta changes: the thread server, the timeline, the app and the
++  terminal client treat it as one more provider.
++
++  The program to run is `stratta-loop-acp` from a built stratta-loop checkout.
++  It is found, in order, in `config :stratta, :loop_acp`, in the environment
++  variable `STRATTA_LOOP_ACP`, and on `PATH`. Until one of those names a file
++  that can be run, the provider is listed as not installed.
++  """
++  @behaviour Jido.Harness.Adapter
++
++  alias Jido.Harness.{ACPAgentSpec, AdapterSpec, Capabilities, ProviderStatus}
++
++  @program "stratta-loop-acp"
++
++  @impl true
++  def spec do
++    executable = executable() || @program
++
++    AdapterSpec.new!(
++      provider: :loop,
++      name: "Stratta Loop",
++      executable: executable,
++      capabilities:
++        Capabilities.new!(
++          streaming?: true,
++          tool_calls?: true,
++          tool_results?: true,
++          file_changes?: true,
++          native_cancel?: true
++        ),
++      acp_agent:
++        ACPAgentSpec.native(executable, [], %{
++          maturity: :experimental,
++          capabilities: %{
++            load_session: false,
++            follow_up: true,
++            steer: false,
++            interrupt: true,
++            approvals: true,
++            mcp: false
++          },
++          session_options: [],
++          configuration_options: []
++        }),
++      normalized_options: [],
++      provider_options: []
++    )
++  end
++
++  @impl true
++  def status(_config) do
++    executable = executable()
++    ready = not is_nil(executable)
++
++    {:ok,
++     ProviderStatus.new!(
++       provider: :loop,
++       installed: ready,
++       compatible: ready,
++       authenticated: true,
++       smoke_ready: ready,
++       session_ready: ready,
++       version: "0.1.0",
++       executable: executable || @program,
++       capabilities: spec().capabilities,
++       acp_agent: spec().acp_agent
++     )}
++  end
++
++  @doc "The loop's ACP program, or nil when none is configured or on `PATH`."
++  def executable do
++    [Application.get_env(:stratta, :loop_acp), System.get_env("STRATTA_LOOP_ACP")]
++    |> Enum.find(&runnable?/1)
++    |> Kernel.||(System.find_executable(@program))
++  end
++
++  defp runnable?(path) when is_binary(path) and path != "" do
++    match?({:ok, %File.Stat{type: :regular, mode: mode}} when Bitwise.band(mode, 0o111) != 0, File.stat(path))
++  end
++
++  defp runnable?(_path), do: false
++end
+diff --git a/core/test/loop_flow_test.exs b/core/test/loop_flow_test.exs
+new file mode 100644
+index 0000000..45e66bc
+--- /dev/null
++++ b/core/test/loop_flow_test.exs
+@@ -0,0 +1,120 @@
++if Stratta.LoopAdapter.executable() do
++  defmodule Stratta.LoopFlowTest do
++    use ExUnit.Case, async: false
++
++    alias Stratta.{Providers, Threads, ThreadServer}
++
++    @moduletag :loop
++
++    setup do
++      dir = Path.join(System.tmp_dir!(), "stratta-loop-flow-#{System.unique_integer([:positive])}")
++      File.mkdir_p!(dir)
++      {_, 0} = System.cmd("git", ["init", "-q", "-b", "main"], cd: dir)
++      {_, 0} = System.cmd("git", ["config", "user.email", "a@b.c"], cd: dir)
++      {_, 0} = System.cmd("git", ["config", "user.name", "t"], cd: dir)
++      File.write!(Path.join(dir, "README.md"), "# x\n")
++      {_, 0} = System.cmd("git", ["add", "."], cd: dir)
++      {_, 0} = System.cmd("git", ["-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-q", "-m", "init"], cd: dir)
++      on_exit(fn -> File.rm_rf!(dir) end)
++      {:ok, project} = Threads.add_project(dir)
++      {:ok, project: project}
++    end
++
++    defp await_snapshot(fun, timeout \\ 30_000) do
++      receive do
++        {:thread, _, snap} -> if fun.(snap), do: snap, else: await_snapshot(fun, timeout)
++      after
++        timeout -> flunk("timed out waiting for thread snapshot")
++      end
++    end
++
++    defp pending_approval(snap), do: Enum.find(snap.items, &(&1["kind"] == "approval" and &1["status"] == "pending"))
++    defp ended?(snap), do: Enum.any?(snap.items, &(&1["kind"] == "turn_end"))
++
++    defp answer_until_end(thread_id, decision, snap \\ nil) do
++      snap = snap || await_snapshot(&(pending_approval(&1) != nil or ended?(&1)))
++
++      case {pending_approval(snap), ended?(snap)} do
++        {nil, true} ->
++          snap
++
++        {nil, false} ->
++          answer_until_end(thread_id, decision)
++
++        {approval, _ended} ->
++          :ok = ThreadServer.respond_approval(thread_id, approval["request_id"], decision)
++          answer_until_end(thread_id, decision, await_snapshot(&(pending_approval(&1) != approval)))
++      end
++    end
++
++    test "the loop is listed as a provider and is ready" do
++      assert %{name: "Stratta Loop"} = Providers.spec(:loop)
++      assert Providers.ready?(Providers.statuses(refresh: true)[:loop])
++    end
++
++    test "approve an edit, see it in the timeline and the diff, then commit", %{project: project} do
++      {:ok, thread} = Threads.create_thread(project, %{"provider" => "loop", "worktree" => "true"})
++      Phoenix.PubSub.subscribe(Stratta.PubSub, ThreadServer.topic(thread["id"]))
++
++      assert {:ok, :sent} = ThreadServer.send_input(thread["id"], "create a file")
++
++      snap = await_snapshot(&(pending_approval(&1) != nil))
++      approval = pending_approval(snap)
++      assert approval["title"] == "Create STRATTA_DEMO.md"
++      assert Enum.map(approval["options"], & &1["optionId"]) == ["allow-once", "allow-always", "reject-once"]
++
++      tools = Enum.filter(snap.items, &(&1["kind"] == "tool"))
++      assert Enum.map(tools, & &1["title"]) == ["List files in .", "Read README.md", "Create STRATTA_DEMO.md"]
++      assert [%{"path" => path, "old" => "", "new" => new}] = List.last(tools)["diffs"]
++      assert Path.basename(path) == "STRATTA_DEMO.md"
++      assert new =~ "create a file"
++
++      snap = answer_until_end(thread["id"], :approve, snap)
++
++      assert Enum.any?(snap.items, &(&1["kind"] == "assistant" and &1["text"] =~ "STRATTA_DEMO.md"))
++      assert Enum.all?(Enum.filter(snap.items, &(&1["kind"] == "tool")), &(&1["status"] == "completed"))
++      assert [%{path: "STRATTA_DEMO.md"}] = Threads.diff(snap.thread)
++      assert {:ok, _} = Threads.commit(snap.thread, "loop")
++    end
++
++    test "denying leaves the workspace clean and the model is told", %{project: project} do
++      {:ok, thread} = Threads.create_thread(project, %{"provider" => "loop", "worktree" => "false"})
++      Phoenix.PubSub.subscribe(Stratta.PubSub, ThreadServer.topic(thread["id"]))
++      {:ok, :sent} = ThreadServer.send_input(thread["id"], "edit something")
++
++      snap = answer_until_end(thread["id"], :deny)
++
++      assert Enum.any?(snap.items, &(&1["kind"] == "approval" and &1["status"] == "denied"))
++      assert Enum.any?(snap.items, &(&1["kind"] == "tool" and &1["status"] == "failed"))
++      assert Threads.diff(Threads.get_thread(thread["id"])) == []
++    end
++
++    test "a second message continues the same conversation", %{project: project} do
++      {:ok, thread} = Threads.create_thread(project, %{"provider" => "loop", "worktree" => "false"})
++      Phoenix.PubSub.subscribe(Stratta.PubSub, ThreadServer.topic(thread["id"]))
++
++      {:ok, :sent} = ThreadServer.send_input(thread["id"], "look around")
++      await_snapshot(&ended?/1)
++      {:ok, :sent} = ThreadServer.send_input(thread["id"], "look again")
++      snap = await_snapshot(&(Enum.count(&1.items, fn i -> i["kind"] == "turn_end" end) == 2))
++
++      assert Enum.count(snap.items, &(&1["kind"] == "user")) == 2
++      assert Enum.count(snap.items, &(&1["kind"] == "tool")) >= 4
++    end
++
++    test "interrupting ends the turn as interrupted", %{project: project} do
++      {:ok, thread} = Threads.create_thread(project, %{"provider" => "loop", "worktree" => "false"})
++      Phoenix.PubSub.subscribe(Stratta.PubSub, ThreadServer.topic(thread["id"]))
++      {:ok, :sent} = ThreadServer.send_input(thread["id"], "create a file")
++
++      await_snapshot(&(pending_approval(&1) != nil))
++      ThreadServer.interrupt(thread["id"])
++
++      snap = await_snapshot(&ended?/1)
++      assert Enum.find(snap.items, &(&1["kind"] == "turn_end"))["status"] == "interrupted"
++      assert Threads.diff(Threads.get_thread(thread["id"])) == []
++    end
++  end
++else
++  IO.puts(:stderr, "loop provider tests NOT RUN: stratta-loop-acp was not found (set STRATTA_LOOP_ACP)")
++end

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Starts the loop as an ACP agent on standard input and output.
+# Stratta's adapter (for-stratta/core/lib/stratta/loop_adapter.ex) runs this file.
+# Build the release first:  MIX_ENV=prod mix release
+set -e
+root="$(cd "$(dirname "$0")/.." && pwd)"
+release="${STRATTA_LOOP_RELEASE:-$root/_build/prod/rel/stratta_loop}"
+if [ ! -x "$release/bin/stratta_loop" ]; then
+  echo "stratta-loop-acp: no release at $release (build one with: MIX_ENV=prod mix release)" >&2
+  exit 127
+fi
+if [ "$1" = "--version" ]; then
+  exec "$release/bin/stratta_loop" version
+fi
+exec "$release/bin/stratta_loop" eval "Stratta.Loop.ACP.main()"
