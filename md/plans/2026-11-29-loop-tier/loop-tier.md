@@ -76,7 +76,7 @@ These wait on the operator. One that blocks a step is in `next.md`.
 2. **Which provider and which way of paying for Phase 3?** An API key is the supported way to call Claude from a product; the analysis records what was read about plan credits and about signing in with a ChatGPT plan. None of it was tested.
 3. **What is the comparison in Phase 3?** A task, an existing agent to run it, and what to look at (cost, calls, whether the result is right, how often the operator was asked).
 4. **Does "always allow" belong in Stratta's approval answer?** The loop offers it; Stratta's thread server sends only approve or deny.
-5. **The names inside.** The operator named the repository `stratta-loop`. The namespace `Stratta.Loop` and the provider name "Stratta Loop" follow from it and are still working names.
+5. **The names inside.** The operator named the repository `stratta-loop-poc`. The namespace `Stratta.Loop` and the provider name "Stratta Loop" follow from it and are still working names.
 
 ## Findings
 

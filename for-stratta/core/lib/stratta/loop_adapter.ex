@@ -1,7 +1,7 @@
 defmodule Stratta.LoopAdapter do
   @moduledoc """
   A Jido.Harness provider profile for the loop: the agent whose turns Stratta's
-  own code runs, in the stratta-loop repository.
+  own code runs, in the stratta-loop-poc repository.
 
   The loop is started the way every other agent is, as a child process that
   speaks the Agent Client Protocol on its standard input and output. Nothing

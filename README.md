@@ -1,4 +1,4 @@
-# stratta-loop
+# stratta-loop-poc
 
 A proof of concept of the third way [Stratta](https://github.com/markreveley/stratta) could relate to an agent: Stratta's own code calls the model turn by turn, builds every request, and runs every tool. It is a small coding-agent harness on [Jido 3](https://github.com/agentjido/jido), written to be read, with a tutorial that explains it piece by piece. It is for Stratta's operator, to learn from and to audit before anything is merged into Stratta.
 

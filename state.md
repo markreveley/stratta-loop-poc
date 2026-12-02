@@ -13,8 +13,8 @@ updated: 2026-11-29
 - Built for Stratta: an adapter file, a test and a patch in `for-stratta/`, against Stratta `2396368`. Nothing has been pushed to Stratta.
 - Verified on Linux, with dependencies from GitHub checkouts: the four gate commands pass (82 tests); `bin/control.py` seeds 14 faults and all are caught; `bin/check_excerpts.py` finds all 10 of the tutorial's excerpts; `for-stratta/check.sh --control` passes Stratta's gate with the patch applied (28 tests with the loop, 23 without) and both of its controls are caught. Reports are in `md/tested/`.
 - Untested: no real model has been called. Nothing has run on macOS or with dependencies from Hex, and there is no `mix.lock`. `mix loop.chat` has not been exercised. Prompt caching, token limits and cost limits are passed to Jido and not exercised.
-- Waits on the operator: a GitHub repository to push to, and the questions in the plan.
-- git: committed locally on `main`. There is no remote, so nothing is pushed.
+- Waits on the operator: a run on the operator's machine, and the questions in the plan.
+- git: `main` is pushed to `markreveley/stratta-loop-poc`. The OTP application, the namespace and the program keep the shorter name: `:stratta_loop`, `Stratta.Loop`, `stratta-loop-acp`.
 
 ## Environment facts
 
