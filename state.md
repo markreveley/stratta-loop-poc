@@ -10,10 +10,10 @@ updated: 2026-12-02
 ## Now
 
 - Built: a coding-agent loop on Jido 3 (`lib/stratta/loop/`): its own reasoning Flow, seven tools, a gate with rules as data, operator approvals, context assembly with rule-based shaping and recall, an event store, a record graph, and an ACP server. A scripted model stands in for a real one everywhere.
-- Built for Stratta: an adapter file, a test and a patch in `for-stratta/`, against Stratta `2396368`. Nothing has been pushed to Stratta.
+- Built for Stratta: an adapter file, a test and a patch in `for-stratta/`. Stratta's gate was run with the patch at Stratta `2396368`; the patch also applies cleanly at `560e591`, where the gate was not rerun. Nothing has been pushed to Stratta.
 - Verified on Linux, with dependencies from GitHub checkouts: the four gate commands pass (88 tests); `bin/control.py` seeds 15 faults and all are caught; `bin/check_excerpts.py` finds all 10 of the tutorial's excerpts; `for-stratta/check.sh --control` passes Stratta's gate with the patch applied (28 tests with the loop, 23 without) and both of its controls are caught. Reports are in `md/tested/`.
 - Untested: no real model has been called. Nothing has run on macOS or with dependencies from Hex, and there is no `mix.lock`. `mix loop.chat` has not been exercised. Prompt caching, token limits and cost limits are passed to Jido and not exercised.
-- Waits on the operator: a run on the operator's machine, and the questions in the plan.
+- Waits on the operator: a run on the operator's machine, and the questions in the plan. The operator has accepted none of the plan's decisions, so `md/governance/ARCHITECTURE.md` holds none.
 - git: `main` is pushed to `markreveley/stratta-loop-poc`. The OTP application, the namespace and the program keep the shorter name: `:stratta_loop`, `Stratta.Loop`, `stratta-loop-acp`.
 
 ## Environment facts
