@@ -6,8 +6,9 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 
 1. `README.md`: what the repo is and the table of what is where.
 2. `state.md` (what is true now) and `next.md` (what to do next, in order): where the last thread stopped. `/start` reads them; `/end` rewrites them. What to work on comes from `next.md`, not from reading other documents. Change `next.md` with `/update-next` (repo-template R30).
-3. `md/docs/tutorial.md`: how the loop works, in the order it is easiest to learn. Read it before changing `lib/`.
-4. `md/plans/2026-11-29-loop-tier/loop-tier.md`: what is proposed for Stratta and what waits on the operator.
+3. `md/governance/ARCHITECTURE.md`: the parts, the flow of a turn, the boundaries and the invariants. Read it before changing how the parts fit or choosing a method, tool or library.
+4. `md/docs/tutorial.md`: how the loop works, in the order it is easiest to learn. Read it before changing `lib/`.
+5. `md/plans/2026-11-29-loop-tier/loop-tier.md`: what is proposed for Stratta and what waits on the operator.
 
 ## Where things are
 
@@ -22,8 +23,9 @@ Rules for any agent (Claude Code, Codex, Gemini and others) and for people. The 
 - Commit and push straight to `main`, without asking (repo-template R29).
 - The gate is four commands, run one at a time and never piped, because a pipe hides the exit code: `mix compile --warnings-as-errors`, `MIX_ENV=test mix compile --warnings-as-errors`, `mix format --check-formatted`, `mix test`. Run them before pushing, then `bin/check_excerpts.py`.
 - Before changing an event's payload, the ACP messages or `for-stratta/`, check who reads them: Stratta's `Stratta.Timeline` and thread server. Run `for-stratta/check.sh` against a Stratta checkout.
-- Threads are archived to direction with `/archive-thread`, not kept in this repo (repo-template R21).
-- An analysis (findings and recommendations) is written in direction, not in this repo, and names the commit it read here (repo-template R34). Plans, issues, audits and test reports stay here.
+- Archive repo: named in `LOCAL.md`. Threads are archived there with `/archive-thread`, not kept in this repo (repo-template R21).
+- An analysis (findings and recommendations) is written in the archive repo, not in this repo, and names the commit it read here (repo-template R34). Plans, issues, audits and test reports stay here.
+- No tracked file here links into the archive repo; it links here (repo-template R40). The analysis, thread and claims behind a decision or plan are listed there, and the agent that writes the decision or plan adds its entry there (repo-template R41).
 
 ## This repo's own rules
 
@@ -36,3 +38,7 @@ These follow Stratta's, so that anything here can be moved there without rework.
 - No number is made up to fill a field. The scripted model reports no token usage, because it has none.
 - Nothing a model wrote goes into a model's context unmarked. Shaping is by rule; a model-written summary, if one is ever added, is a marked kind of entry.
 - A limit, a threshold or an order of work in a plan here is its drafter's suggestion until the operator accepts it.
+
+## Exceptions to repo-template
+
+None. A departure from one of repo-template's rules is listed here, one bullet each, opening with the rule (`- R3: ...`), then what the repo does instead and why (repo-template R38).

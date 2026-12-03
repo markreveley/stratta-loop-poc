@@ -56,6 +56,14 @@ FAULTS = [
         "tests": ["test/loop_test.exs"],
     },
     {
+        "name": "unattended-ask-allows",
+        "protects": "With nobody attending, a call a rule would ask about is refused.",
+        "file": "lib/stratta/loop/gate.ex",
+        "old": '{:ask, rule} -> {:deny, "rule #{rule} asks the operator, and nobody is attending this run"}',
+        "new": "{:ask, _rule} -> :allow",
+        "tests": ["test/gate_test.exs"],
+    },
+    {
         "name": "stale-check-removed",
         "protects": "A call is not run if the files changed after the operator was shown it.",
         "file": "lib/stratta/loop/actions/tool_round.ex",

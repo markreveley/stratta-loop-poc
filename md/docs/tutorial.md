@@ -543,7 +543,7 @@ Stratta's working rules prefer a tool that exists to one built here. The analysi
 
 | Claim | Check | Control |
 | --- | --- | --- |
-| The loop's behaviour in Parts 1 to 4 | `mix test` (82 tests) | `bin/control.py`: 14 seeded faults, each must make its tests fail |
+| The loop's behaviour in Parts 1 to 4 | `mix test` (88 tests) | `bin/control.py`: 15 seeded faults, each must make its tests fail |
 | A loop thread draws in Stratta | `test/timeline_test.exs`, against Stratta's own `timeline.ex` | `tool-call-key-misspelled` |
 | The loop runs as a provider inside Stratta | `for-stratta/check.sh` (Stratta's gate, 28 tests) | `--control`: a program that is not an agent; a loop with its gate removed |
 | The code excerpts in this tutorial | `bin/check_excerpts.py` | a changed excerpt fails it |

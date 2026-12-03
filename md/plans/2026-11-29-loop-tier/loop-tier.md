@@ -5,7 +5,7 @@ kind: exploration
 
 # The loop tier: from a proof of concept to something Stratta could use
 
-> Status: proposed · 2026-11-29 · from [loop-tier](https://github.com/markreveley/direction/blob/main/2026/11/2026-11-29/outputs/stratta-loop-tier/loop-tier.md)
+> Status: proposed · 2026-11-29
 
 ## Summary
 
@@ -17,7 +17,7 @@ Kind: **exploration**.
 
 No problem observed in use motivates this. The operator asked for it on 2026-11-29: a proof of concept of a harness of Stratta's own on Jido 3, with a tutorial, to learn how a harness is built and to see what owning the loop would allow. The operator's stated plan is to audit it and decide what, if anything, is merged into Stratta. The same day the operator asked to start with the adapter file.
 
-The findings behind this plan are in the analysis linked in the status line. This plan holds only what to do.
+The findings behind this plan are in the loop-tier analysis of the same date, kept in the archive repo. This plan holds only what to do.
 
 ## The constraint it works inside
 

@@ -10,9 +10,9 @@ Elixir 1.19 on OTP 28.
 
 ```sh
 mix deps.get
-mix test                                           # 82 tests
+mix test                                           # 88 tests
 mix loop.demo "add a note about this request"      # one turn, printed event by event
-bin/control.py                                     # seeds 14 faults; each must be caught
+bin/control.py                                     # seeds 15 faults; each must be caught
 bin/check_excerpts.py                              # the tutorial's code is still in the code
 for-stratta/check.sh /path/to/stratta --control    # the loop as a provider inside Stratta
 ```
@@ -26,7 +26,7 @@ Start with [the tutorial](md/docs/tutorial.md). If Hex is unreachable, see [buil
 | `test/` | the tests; `test/support/stratta_timeline.ex` is Stratta's own file, pinned by checksum |
 | `for-stratta/` | what would be added to Stratta: the adapter file, its test, the patch, and the script that checks them in a copy of Stratta |
 | `bin/` | `control.py` (seeded faults), `check_excerpts.py`, `stratta-loop-acp` (the program Stratta starts) |
-| [`md/`](md/README.md) | the repo's documents |
+| [`md/`](md/README.md) | the repo's documents; [`md/governance/ARCHITECTURE.md`](md/governance/ARCHITECTURE.md) is the short map of the parts |
 | [`AGENTS.md`](AGENTS.md) | working rules for agents and people |
 | [`state.md`](state.md) | what is true now |
 | [`next.md`](next.md) | what to do next, in order |
